@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Priority {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  demands   Demand[] // Relação 1:N
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Demand {
+  id          String   @id @default(uuid())
+  title       String
+  description String   // O texto bruto, ex: "Quero uma tela de login com google..."
+  status      String   @default("PENDING") // PENDING, PROCESSING, DONE, ERROR
+  priority    Priority @default(MEDIA)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  epics       Epic[]   // Nova relação adicionada
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Epic {
+  id          String      @id @default(uuid())
+  title       String
+  description String
+  demandId    String
+  demand      Demand      @relation(fields: [demandId], references: [id])
+  userStories UserStory[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model UserStory {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  epicId      String
+  epic        Epic     @relation(fields: [epicId], references: [id])
+  tasks       Task[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  status      String   @default("TODO") // TODO, DOING, DONE
+  userStoryId String
+  userStory   UserStory @relation(fields: [userStoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

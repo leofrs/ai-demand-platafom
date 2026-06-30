@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: demand_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+      POSTGRES_DB: demand_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: demand_redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: demand_rabbitmq
+    ports:
+      - "5672:5672" # Porta do serviço de mensageria
+      - "15672:15672" # Painel de controle web
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: adminpassword
+
+volumes:
+  pgdata:
